@@ -986,6 +986,37 @@ compare(
   "Uint8Array"
 );
 
+// A silent format-0 file with only End of Track.
+const smf = [
+  77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 0, 96,
+  77, 84, 114, 107, 0, 0, 0, 4, 0, 255, 47, 0
+];
+const riff = (chunks: number[]) => [
+  82, 73, 70, 70, chunks.length + 4, 0, 0, 0, 82, 77, 73, 68, ...chunks
+];
+const dataChunk = [100, 97, 116, 97, smf.length, 0, 0, 0, ...smf];
+const paddedJunk = [74, 85, 78, 75, 1, 0, 0, 0, 42, 0];
+compare(parseMidi(smf), parseMidi(riff(dataChunk)), "RMID");
+compare(
+  parseMidi(smf),
+  parseMidi(new Uint8Array(riff([...paddedJunk, ...dataChunk]))),
+  "RMID with odd-sized JUNK chunk"
+);
+
+const invalidRiff = (bytes: number[], message: string) => {
+  try {
+    parseMidi(bytes);
+    assert(false, message);
+  } catch (e) {
+    assert(String(e).indexOf("RIFF") !== -1, message);
+  }
+};
+const wave = riff(dataChunk);
+wave.splice(8, 4, 87, 65, 86, 69);
+invalidRiff(wave, "reject non-RMID RIFF");
+invalidRiff([...riff(paddedJunk), ...dataChunk], "ignore data outside RIFF");
+invalidRiff(riff(dataChunk.slice(0, -2)), "reject truncated data chunk");
+
 console.log(`errors=${errors}`);
 
 declare var process: { exitCode?: number };

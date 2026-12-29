@@ -4,6 +4,8 @@ Install with `yarn add midi-file` or `npm install midi-file`.
 
 The parser is loosely based on [midi-file-parser](https://github.com/NHQ/midi-file-parser) and [jasmid](https://github.com/gasman/jasmid), but totally rewritten to use arrays instead of strings for portability.
 
+`parseMidi` accepts both standard MIDI files and RIFF-wrapped MIDI (RMID). `writeMidi` always writes a standard MIDI file without the RIFF wrapper.
+
 ## Typescript Usage
 
 ```Typescript
